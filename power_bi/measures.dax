@@ -1,0 +1,39 @@
+// DAX measures extracted from the original Episode 4 - Dashboard.pbix
+// Table: _Calculations (hidden calculation table in the original model)
+
+Number of Customer Journeys =
+    DISTINCTCOUNT( fact_customer_journey[JourneyID] )
+
+Number of Customer Reviews =
+    DISTINCTCOUNT( fact_customer_reviews_with_sentiment[ReviewID] )
+
+Number of Campaigns =
+    DISTINCTCOUNT( fact_engagement[CampaignID] )
+
+Number of Campaign Engagements =
+    DISTINCTCOUNT( fact_engagement[EngagementID] )
+
+Conversion Rate =
+    VAR TotalVisitors = CALCULATE( COUNT (fact_customer_journey[JourneyID]) , fact_customer_journey[Action] = "View" )
+    VAR TotalPurchases = CALCULATE(
+        COUNT(fact_customer_journey[JourneyID]),
+        fact_customer_journey[Action] = "Purchase"
+    )
+    RETURN
+    IF(
+        TotalVisitors = 0, 
+        0, 
+        DIVIDE(TotalPurchases, TotalVisitors)
+    )
+
+Clicks =
+    SUM ( fact_engagement[Clicks] )
+
+Likes =
+    SUM ( fact_engagement[Likes] )
+
+Views =
+    SUM ( fact_engagement[Views] )
+
+Rating (Average) =
+    AVERAGE( fact_customer_reviews_with_sentiment[Rating] )

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.streamlit/secrets.toml
+.pytest_cache/
+data/processed/*.sqlite
+data/processed/*.csv
+data/processed/powerbi/*.csv
+dashboard/data.json
+presentation/*.pptx
+*.log

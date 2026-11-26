@@ -1,0 +1,5 @@
+# Minimal dependency set for the Streamlit frontend / Streamlit Cloud.
+streamlit>=1.32
+pandas>=2.0
+nltk>=3.8
+plotly>=5.18

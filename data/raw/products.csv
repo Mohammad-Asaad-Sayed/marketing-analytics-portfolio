@@ -1,0 +1,21 @@
+ProductID,ProductName,Price,Category
+1,Running Shoes,223.75,Footwear
+2,Fitness Tracker,196.68,Fitness
+3,Yoga Mat,485.32,Fitness
+4,Dumbbells,26.21,Fitness
+5,Soccer Ball,41.26,Sports Equipment
+6,Tennis Racket,36.07,Sports Equipment
+7,Basketball,225.12,Sports Equipment
+8,Football Helmet,44.75,Accessories
+9,Baseball Glove,327.36,Accessories
+10,Golf Clubs,81.59,Sports Equipment
+11,Ski Boots,340.2,Footwear
+12,Ice Skates,37.56,Footwear
+13,Swim Goggles,145.97,Accessories
+14,Cycling Helmet,472.32,Accessories
+15,Climbing Rope,410.17,Accessories
+16,Kayak,259.4,Outdoor
+17,Surfboard,275.43,Outdoor
+18,Volleyball,42.8,Sports Equipment
+19,Hockey Stick,173.83,Sports Equipment
+20,Boxing Gloves,262.32,Accessories

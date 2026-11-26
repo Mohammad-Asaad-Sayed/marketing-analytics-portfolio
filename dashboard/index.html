@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Analytics | ShopEasy</title>
+<script src="vendor/plotly.min.js"></script>
+<script src="data.js"></script>
+<style>
+  :root { --navy:#1f4e79; --blue:#2e86c1; --bg:#f4f7fa; --card:#fff; --ink:#27313b; --muted:#71808f; --line:#dfe6ee; --green:#27ae60; --amber:#e67e22; --red:#c0392b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Segoe UI, Inter, Arial, sans-serif; }
+  header { background:linear-gradient(120deg,#173a59,#2e86c1); color:#fff; padding:22px 32px 18px; }
+  header h1 { margin:0; font-size:26px; letter-spacing:.2px; }
+  header p { margin:6px 0 0; opacity:.85; font-size:14px; }
+  .toolbar { display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin-top:16px; }
+  .toolbar label { font-size:13px; text-transform:uppercase; letter-spacing:.6px; opacity:.85; }
+  select { padding:7px 10px; border-radius:6px; border:1px solid #ffffff55; background:#ffffff18; color:#fff; font-size:14px; }
+  select option { color:#27313b; }
+  .meta { margin-left:auto; font-size:12px; opacity:.75; }
+  nav { display:flex; gap:4px; padding:0 32px; background:#fff; border-bottom:1px solid var(--line); }
+  nav button { border:0; background:none; padding:14px 18px; cursor:pointer; color:var(--muted); font-size:14px; font-weight:600; border-bottom:3px solid transparent; }
+  nav button.active { color:var(--navy); border-bottom-color:var(--blue); }
+  main { padding:24px 32px 60px; }
+  section { display:none; }
+  section.active { display:block; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:18px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; box-shadow:0 2px 8px #1f4e790a; }
+  .kpi .label { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+  .kpi .value { font-size:28px; font-weight:700; color:var(--navy); margin-top:6px; }
+  .kpi .hint { font-size:12px; color:var(--muted); margin-top:2px; }
+  .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px 8px; box-shadow:0 2px 8px #1f4e790a; min-height:340px; }
+  .panel h3 { margin:0 0 8px; font-size:15px; color:var(--navy); }
+  .panel .sub { font-size:12px; color:var(--muted); margin:-4px 0 8px; }
+  .chart { width:100%; height:300px; }
+  .span6 { grid-column:span 6; } .span4 { grid-column:span 4; } .span8 { grid-column:span 8; } .span12 { grid-column:span 12; }
+  .filters { display:flex; gap:12px; align-items:center; margin-bottom:14px; }
+  .filters select { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
+  tr:hover td { background:#f7fafc; }
+  .note { font-size:12px; color:var(--muted); padding:8px 0 0; }
+  @media (max-width:900px) { .span6,.span4,.span8 { grid-column:span 12; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Marketing Analytics Dashboard</h1>
+  <p>ShopEasy — conversion, campaign engagement and customer feedback (2023–2025)</p>
+  <div class="toolbar">
+    <label for="year">Year</label>
+    <select id="year"><option value="all">All years</option><option>2023</option><option>2024</option><option>2025</option></select>
+    <label for="product">Product</label>
+    <select id="product"><option value="all">All products</option></select>
+    <span class="meta" id="meta"></span>
+  </div>
+</header>
+<nav>
+  <button class="active" data-tab="overview">Overview</button>
+  <button data-tab="conversion">Conversion Details</button>
+  <button data-tab="engagement">Social Media Details</button>
+  <button data-tab="reviews">Customer Review Details</button>
+</nav>
+<main>
+  <section id="overview" class="active">
+    <div class="kpis" id="kpis-overview"></div>
+    <div class="grid">
+      <div class="panel span8"><h3>Monthly conversion rate</h3><p class="sub">Purchases ÷ view events</p><div id="ch-overview-conv" class="chart"></div></div>
+      <div class="panel span4"><h3>Customer journey funnel</h3><p class="sub">Events by action</p><div id="ch-overview-funnel" class="chart"></div></div>
+      <div class="panel span6"><h3>Campaign views and clicks</h3><p class="sub">Monthly totals</p><div id="ch-overview-views" class="chart"></div></div>
+      <div class="panel span6"><h3>Sentiment distribution</h3><p class="sub">VADER score + star rating categories</p><div id="ch-overview-sent" class="chart"></div></div>
+    </div>
+  </section>
+
+  <section id="conversion">
+    <div class="filters"><label for="conv-product">Product</label><select id="conv-product"><option value="all">All products</option></select></div>
+    <div class="kpis" id="kpis-conversion"></div>
+    <div class="grid">
+      <div class="panel span8"><h3>Monthly conversion rate</h3><div id="ch-conv-month" class="chart"></div></div>
+      <div class="panel span4"><h3>Funnel by action</h3><div id="ch-conv-funnel" class="chart"></div></div>
+      <div class="panel span12"><h3>Conversion rate by product</h3><p class="sub">Sorted by conversion rate; at least 20 view events</p><div id="ch-conv-product" class="chart" style="height:420px"></div></div>
+    </div>
+  </section>
+
+  <section id="engagement">
+    <div class="filters"><label for="ctype">Content type</label><select id="ctype"><option value="all">All content types</option></select></div>
+    <div class="kpis" id="kpis-engagement"></div>
+    <div class="grid">
+      <div class="panel span8"><h3>Views, clicks and likes over time</h3><div id="ch-eng-month" class="chart"></div></div>
+      <div class="panel span4"><h3>Content type mix</h3><div id="ch-eng-type" class="chart"></div></div>
+      <div class="panel span6"><h3>Views by content type</h3><div id="ch-eng-views" class="chart"></div></div>
+      <div class="panel span6"><h3>Click-through rate by content type</h3><div id="ch-eng-ctr" class="chart"></div></div>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <div class="kpis" id="kpis-reviews"></div>
+    <div class="grid">
+      <div class="panel span8"><h3>Average rating by month</h3><div id="ch-rev-month" class="chart"></div></div>
+      <div class="panel span4"><h3>Rating distribution</h3><div id="ch-rev-rating" class="chart"></div></div>
+      <div class="panel span6"><h3>Sentiment categories</h3><div id="ch-rev-sent" class="chart"></div></div>
+      <div class="panel span6"><h3>Sentiment score vs rating</h3><div id="ch-rev-scatter" class="chart"></div></div>
+      <div class="panel span12"><h3>Recent reviews</h3><div id="rev-table" style="max-height:340px;overflow:auto"></div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const D = window.DASHBOARD_DATA;
+const years = d => String(d).slice(0, 4);
+const month = d => String(d).slice(0, 7);
+const pid = d => String(d);
+const fmt = n => n.toLocaleString();
+const pct = n => (n * 100).toFixed(2) + '%';
+const cfg = { responsive:true, displayModeBar:false };
+const baseLayout = { margin:{t:20,r:20,b:45,l:50}, paper_bgcolor:'#fff', plot_bgcolor:'#fff', font:{family:'Segoe UI, Arial', size:12, color:'#27313b'}, showlegend:true, legend:{orientation:'h', y:-0.18} };
+
+function state() {
+  return {
+    year: document.getElementById('year').value,
+    product: document.getElementById('product').value,
+    convProduct: document.getElementById('conv-product').value,
+    ctype: document.getElementById('ctype').value,
+  };
+}
+function useProduct(st, which='product') { return st[which] !== 'all' ? st[which] : (which === 'product' ? null : null); }
+function filterData() {
+  const st = state();
+  const yOk = d => st.year === 'all' || years(d) === st.year;
+  const pOk = id => st.product === 'all' || pid(id) === st.product;
+  const cpOk = id => st.convProduct === 'all' || pid(id) === st.convProduct;
+  const j = D.rows.journeys.filter(r => yOk(r[0]) && pOk(r[1]) && cpOk(r[1]));
+  const e = D.rows.engagement.filter(r => yOk(r[0]) && (st.ctype === 'all' || r[1] === st.ctype) && pOk(r[5]));
+  const v = D.rows.reviews.filter(r => yOk(r[0]) && pOk(r[1]));
+  return { st, j, e, v };
+}
+function draw(id, traces, layout={}) {
+  Plotly.react(id, traces, Object.assign({}, baseLayout, layout), cfg);
+}
+function kpiCards(target, items) {
+  document.getElementById(target).innerHTML = items.map(i =>
+    `<div class="kpi"><div class="label">${i.label}</div><div class="value">${i.value}</div><div class="hint">${i.hint || ''}</div></div>`).join('');
+}
+function groupSum(rows, keyIdx, valIdx) {
+  const out = {};
+  rows.forEach(r => { const k = r[keyIdx]; out[k] = (out[k] || 0) + (valIdx === null ? 1 : Number(r[valIdx] || 0)); });
+  return out;
+}
+function months(rows, dateIdx, fn) {
+  const out = {};
+  rows.forEach(r => { const m = month(r[dateIdx]); if (!out[m]) out[m] = {views:0,purchases:0,clicks:0,likes:0,rating:0,n:0,score:0}; fn(out[m], r); });
+  return out;
+}
+function stats(j,e,v) {
+  const jv = j.filter(r => r[3] === 'View').length;
+  const jp = j.filter(r => r[3] === 'Purchase').length;
+  const views = e.reduce((a,r)=>a+Number(r[2]||0),0);
+  const clicks = e.reduce((a,r)=>a+Number(r[3]||0),0);
+  const likes = e.reduce((a,r)=>a+Number(r[4]||0),0);
+  const rating = v.length ? v.reduce((a,r)=>a+Number(r[2]),0)/v.length : 0;
+  const positive = v.filter(r => r[4] === 'Positive').length;
+  return { jv, jp, views, clicks, likes, rating, positive,
+    conversion: jv ? jp/jv : 0, ctr: views ? clicks/views : 0 };
+}
+
+function renderOverview() {
+  const {j,e,v} = filterData(); const s = stats(j,e,v);
+  kpiCards('kpis-overview', [
+    {label:'Conversion rate', value:pct(s.conversion), hint:`${fmt(s.jp)} purchases / ${fmt(s.jv)} views`},
+    {label:'Campaign views', value:fmt(s.views), hint:`${fmt(s.clicks)} clicks`},
+    {label:'Click-through rate', value:pct(s.ctr), hint:'clicks ÷ views'},
+    {label:'Average rating', value:s.rating.toFixed(2), hint:`from ${fmt(v.length)} reviews`},
+    {label:'Customer journeys', value:fmt(j.length), hint:'deduplicated view'},
+    {label:'Campaign engagements', value:fmt(e.length), hint:`${new Set(e.map(r=>r[1])).size} content types`},
+  ]);
+  const conv = months(j,0,(o,r)=>{ if(r[3]==='View')o.views++; if(r[3]==='Purchase')o.purchases++; });
+  const ms = Object.keys(conv).sort();
+  draw('ch-overview-conv', [{x:ms, y:ms.map(m=>conv[m].views?conv[m].purchases/conv[m].views:0), type:'scatter', mode:'lines+markers', line:{color:'#2e86c1',width:3}, name:'Conversion rate'}], {yaxis:{tickformat:'.0%', title:''}});
+  const acts = groupSum(j,3,null);
+  draw('ch-overview-funnel', [{x:Object.values(acts), y:Object.keys(acts), type:'bar', orientation:'h', marker:{color:'#1f4e79'}, text:Object.values(acts), textposition:'auto', name:'Events'}], {margin:{t:20,r:20,b:40,l:80}});
+  const em = months(e,0,(o,r)=>{o.views+=Number(r[2]||0);o.clicks+=Number(r[3]||0);o.likes+=Number(r[4]||0);});
+  const ems = Object.keys(em).sort();
+  draw('ch-overview-views', [
+    {x:ems,y:ems.map(m=>em[m].views),type:'scatter',mode:'lines',name:'Views',line:{color:'#2e86c1'}},
+    {x:ems,y:ems.map(m=>em[m].clicks),type:'scatter',mode:'lines',name:'Clicks',line:{color:'#e67e22'}},
+  ]);
+  const sent = groupSum(v,4,null);
+  draw('ch-overview-sent', [{x:Object.keys(sent),y:Object.values(sent),type:'bar',marker:{color:'#27ae60'},text:Object.values(sent),textposition:'auto',name:'Reviews'}]);
+}
+
+function renderConversion() {
+  const {j} = filterData(); const s = stats(j,[],[],[]);
+  kpiCards('kpis-conversion', [
+    {label:'Conversion rate', value:pct(s.conversion)},
+    {label:'View events', value:fmt(s.jv)},
+    {label:'Purchases', value:fmt(s.jp)},
+    {label:'Journey events', value:fmt(j.length)},
+  ]);
+  const conv = months(j,0,(o,r)=>{if(r[3]==='View')o.views++;if(r[3]==='Purchase')o.purchases++;});
+  const ms = Object.keys(conv).sort();
+  draw('ch-conv-month', [{x:ms,y:ms.map(m=>conv[m].views?conv[m].purchases/conv[m].views:0),type:'scatter',mode:'lines+markers',line:{color:'#2e86c1',width:3},name:'Conversion rate'}],{yaxis:{tickformat:'.0%'}});
+  const acts = groupSum(j,3,null);
+  draw('ch-conv-funnel', [{x:Object.values(acts),y:Object.keys(acts),type:'bar',orientation:'h',marker:{color:'#e67e22'},name:'Events'}],{margin:{t:20,r:20,b:40,l:80}});
+  const by = {};
+  j.forEach(r=>{const key=pid(r[1]); if(!by[key])by[key]={v:0,p:0}; if(r[3]==='View')by[key].v++; if(r[3]==='Purchase')by[key].p++;});
+  const rows = Object.entries(by).filter(([k,o])=>o.v>=20).map(([k,o])=>({name:D.products[k]||('Product '+k),rate:o.p/o.v,v:o.v})).sort((a,b)=>b.rate-a.rate);
+  draw('ch-conv-product', [{x:rows.map(r=>r.name),y:rows.map(r=>r.rate),type:'bar',marker:{color:'#1f4e79'},text:rows.map(r=>r.rate.toFixed(2)),textposition:'outside',name:'Conversion rate'}],{xaxis:{tickangle:-40},yaxis:{tickformat:'.0%'},margin:{t:20,r:20,b:120,l:50}});
+}
+
+function renderEngagement() {
+  const {e} = filterData(); const s = stats([],e,[]);
+  kpiCards('kpis-engagement', [
+    {label:'Views', value:fmt(s.views)}, {label:'Clicks', value:fmt(s.clicks)},
+    {label:'Likes', value:fmt(s.likes)}, {label:'CTR', value:pct(s.ctr)},
+    {label:'Engagements', value:fmt(e.length)}, {label:'Content types', value:new Set(e.map(r=>r[1])).size},
+  ]);
+  const em = months(e,0,(o,r)=>{o.views+=Number(r[2]||0);o.clicks+=Number(r[3]||0);o.likes+=Number(r[4]||0);});
+  const ms = Object.keys(em).sort();
+  draw('ch-eng-month', [
+    {x:ms,y:ms.map(m=>em[m].views),type:'scatter',mode:'lines+markers',name:'Views',line:{color:'#2e86c1'}},
+    {x:ms,y:ms.map(m=>em[m].clicks),type:'scatter',mode:'lines+markers',name:'Clicks',line:{color:'#e67e22'}},
+    {x:ms,y:ms.map(m=>em[m].likes),type:'scatter',mode:'lines+markers',name:'Likes',line:{color:'#27ae60'}},
+  ]);
+  const by = {};
+  e.forEach(r=>{const k=r[1]; if(!by[k])by[k]={v:0,c:0,l:0}; by[k].v+=Number(r[2]||0);by[k].c+=Number(r[3]||0);by[k].l+=Number(r[4]||0);});
+  const types = Object.keys(by).sort();
+  draw('ch-eng-type', [{labels:types,values:types.map(t=>by[t].v),type:'pie',hole:.45,name:'Views'}],{legend:{orientation:'h',y:-0.1}});
+  draw('ch-eng-views', [{x:types,y:types.map(t=>by[t].v),type:'bar',marker:{color:'#1f4e79'},name:'Views'}]);
+  draw('ch-eng-ctr', [{x:types,y:types.map(t=>by[t].v?by[t].c/by[t].v:0),type:'bar',marker:{color:'#27ae60'},name:'CTR'}],{yaxis:{tickformat:'.0%'}});
+}
+
+function renderReviews() {
+  const {v} = filterData(); const s = stats([],[],v);
+  kpiCards('kpis-reviews', [
+    {label:'Reviews', value:fmt(v.length)}, {label:'Average rating', value:s.rating.toFixed(2)},
+    {label:'Positive reviews', value:fmt(s.positive), hint:v.length?pct(s.positive/v.length):''},
+    {label:'Rating target', value:'4.00', hint:s.rating>=4?'target met':'below target'},
+  ]);
+  const rm = months(v,0,(o,r)=>{o.rating+=Number(r[2]);o.n++;});
+  const ms = Object.keys(rm).sort();
+  draw('ch-rev-month', [{x:ms,y:ms.map(m=>rm[m].n?rm[m].rating/rm[m].n:0),type:'scatter',mode:'lines+markers',line:{color:'#2e86c1',width:3},name:'Average rating'}],{yaxis:{range:[1,5]}});
+  const rd = groupSum(v,2,null); const rk = Object.keys(rd).sort();
+  draw('ch-rev-rating', [{x:rk,y:rk.map(k=>rd[k]),type:'bar',marker:{color:'#e67e22'},name:'Reviews'}]);
+  const sc = groupSum(v,4,null);
+  draw('ch-rev-sent', [{x:Object.keys(sc),y:Object.values(sc),type:'bar',marker:{color:'#27ae60'},name:'Reviews'}]);
+  draw('ch-rev-scatter', [{x:v.map(r=>Number(r[3])),y:v.map(r=>Number(r[2])),mode:'markers',type:'scatter',marker:{color:'#2e86c1',size:5,opacity:.5},name:'Reviews'}],{xaxis:{title:'VADER compound score'},yaxis:{title:'Rating',dtick:1}});
+  const recent = v.slice().sort((a,b)=>String(b[0]).localeCompare(String(a[0]))).slice(0,25);
+  document.getElementById('rev-table').innerHTML = '<table><thead><tr><th>Date</th><th>Product</th><th>Rating</th><th>Sentiment</th><th>Review</th></tr></thead><tbody>' +
+    recent.map(r=>`<tr><td>${String(r[0]).slice(0,10)}</td><td>${D.products[pid(r[1])]||r[1]}</td><td>${r[2]}</td><td>${r[4]}</td><td>${String(r[5]).replace(/</g,'&lt;')}</td></tr>`).join('') + '</tbody></table>';
+}
+
+function renderAll() { renderOverview(); renderConversion(); renderEngagement(); renderReviews(); }
+function init() {
+  document.getElementById('meta').textContent = 'Data generated ' + D.meta.generated_at;
+  const products = Object.entries(D.products).sort((a,b)=>a[1].localeCompare(b[1]));
+  for (const sel of ['product','conv-product']) {
+    const el = document.getElementById(sel);
+    products.forEach(([id,name])=>{const o=document.createElement('option');o.value=id;o.textContent=name;el.appendChild(o);});
+  }
+  [...new Set(D.rows.engagement.map(r=>r[1]))].sort().forEach(t=>{
+    const o=document.createElement('option');o.value=t;o.textContent=t;document.getElementById('ctype').appendChild(o);
+  });
+  document.querySelectorAll('select').forEach(el=>el.addEventListener('change',renderAll));
+  document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    window.dispatchEvent(new Event('resize'));
+  }));
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
